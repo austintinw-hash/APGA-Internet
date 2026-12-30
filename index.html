@@ -425,9 +425,10 @@ code {
 }
 
 .code-input {
-  font-size: 20px;
+  font-family: var(--mono);
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.35em;
+  letter-spacing: 0.14em;
   text-align: center;
 }
 
@@ -454,6 +455,36 @@ code {
   min-height: 18px;
   font-size: 13px;
   color: var(--muted);
+}
+
+.recovery-key-box {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  border: 1px dashed rgba(34, 211, 238, 0.4);
+  border-radius: 12px;
+  background: rgba(34, 211, 238, 0.07);
+  padding: 12px;
+}
+
+.recovery-key-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.recovery-key-box code {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(6, 10, 22, 0.72);
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  user-select: all;
+  overflow-wrap: anywhere;
 }
 
 /* --- Sidebar -------------------------------------------------------------- */
@@ -1347,7 +1378,7 @@ dialog::backdrop {
             <input id="signInPassword" type="password" autocomplete="current-password" required />
           </div>
           <button type="submit">Sign in</button>
-          <button type="button" id="forgotPasswordButton" class="ghost-button">Forgot password? Email me a reset code</button>
+          <button type="button" id="forgotPasswordButton" class="ghost-button">Forgot password?</button>
         </form>
 
         <form id="signUpForm" class="auth-form">
@@ -1367,20 +1398,27 @@ dialog::backdrop {
         </form>
 
         <form id="codeForm" class="auth-form">
-          <p id="codeTarget" class="auth-hint">Enter the code we emailed you. It expires in 15 minutes.</p>
+          <p id="codeTarget" class="auth-hint">You need to verify with your recovery key. Type your email, the recovery key you saved, and a new password.</p>
           <div class="field-row">
-            <label for="codeInput">Verification code</label>
-            <input id="codeInput" class="code-input" type="text" inputmode="text" autocomplete="one-time-code" maxlength="10" placeholder="code from the email" />
+            <label for="resetEmail">Email or username</label>
+            <input id="resetEmail" type="text" autocomplete="username" placeholder="you@example.com" />
           </div>
-          <button type="submit">Verify code</button>
+          <div class="field-row">
+            <label for="codeInput">Recovery key</label>
+            <input id="codeInput" class="code-input" type="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" />
+          </div>
+          <div class="field-row">
+            <label for="resetPassword">New password</label>
+            <input id="resetPassword" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" />
+          </div>
+          <button type="submit">Set new password</button>
           <div class="settings-actions">
-            <button type="button" id="resendCodeButton" class="ghost-button" disabled>Resend code</button>
             <button type="button" id="codeCancelButton" class="ghost-button">Back</button>
           </div>
         </form>
 
         <p id="authMessage" class="auth-message"></p>
-        <p class="auth-foot">Creating an account takes just an email and a password - no email link and no code. A one-time code is only for resetting a password you forgot. Row level security decides who may edit a site, so the browser never holds a secret that could give you someone else's data.</p>
+        <p class="auth-foot">Creating an account takes just an email and a password - no email link and no code. You get a recovery key when you sign up: save it, because it is the only way to set a new password if you forget yours. Row level security decides who may edit a site, so the browser never holds a secret that could give you someone else's data.</p>
       </div>
     </div>
 
@@ -1541,6 +1579,20 @@ dialog::backdrop {
             </div>
 
             <div class="panel settings-card">
+              <h3>Recovery key</h3>
+              <p>If you forget your password, your recovery key is the only way to set a new one. Make a new key here and save it somewhere safe. A new key replaces the old one.</p>
+              <div class="settings-actions">
+                <button id="makeRecoveryKeyButton">Make a new recovery key</button>
+              </div>
+              <div id="recoveryKeyBox" class="recovery-key-box" hidden>
+                <span class="recovery-key-label">Save this key now. It is shown only once.</span>
+                <code id="recoveryKeyValue"></code>
+                <button type="button" id="copyRecoveryKeyButton" class="ghost-button">Copy key</button>
+              </div>
+              <p id="recoveryMessage" class="settings-message"></p>
+            </div>
+
+            <div class="panel settings-card">
               <h3>Update</h3>
               <p>Check GitHub for a newer copy of APGA Internet, then download it to replace this file.</p>
               <div class="field-row">
@@ -1685,9 +1737,6 @@ const state = {
   isAdmin: false,
   isOwner: false,
   accounts: [],
-  authPurpose: "",
-  authEmail: "",
-  resendTimer: 0,
   sites: {},
   mySites: {},
   currentSite: "",
@@ -1741,7 +1790,8 @@ const els = {
   codeForm: $("codeForm"),
   codeInput: $("codeInput"),
   codeTarget: $("codeTarget"),
-  resendCodeButton: $("resendCodeButton"),
+  resetEmail: $("resetEmail"),
+  resetPassword: $("resetPassword"),
   codeCancelButton: $("codeCancelButton"),
   deleteSiteButton: $("deleteSiteButton"),
   settingsRole: $("settingsRole"),
@@ -1776,6 +1826,11 @@ const els = {
   confirmPassword: $("confirmPassword"),
   changePasswordButton: $("changePasswordButton"),
   passwordMessage: $("passwordMessage"),
+  makeRecoveryKeyButton: $("makeRecoveryKeyButton"),
+  copyRecoveryKeyButton: $("copyRecoveryKeyButton"),
+  recoveryKeyBox: $("recoveryKeyBox"),
+  recoveryKeyValue: $("recoveryKeyValue"),
+  recoveryMessage: $("recoveryMessage"),
   deleteAccountButton: $("deleteAccountButton"),
   deleteAccountNote: $("deleteAccountNote"),
   deleteMessage: $("deleteMessage"),
@@ -1865,6 +1920,10 @@ function resetUi() {
   state.isOwner = false;
   state.accounts = [];
   els.adminTab.hidden = true;
+  // Never leave one account's recovery key on screen for the next sign-in.
+  els.recoveryKeyBox.hidden = true;
+  els.recoveryKeyValue.textContent = "";
+  setSettingsMessage("recoveryMessage", "", "");
   if (state.channel && state.supa) {
     state.supa.removeChannel(state.channel);
     state.channel = null;
@@ -1909,14 +1968,11 @@ async function beginSession(session) {
 
 function showAuthScreen() {
   document.body.classList.add("auth-locked");
-  clearInterval(state.resendTimer);
-  state.resendTimer = 0;
-  state.authPurpose = "";
-  state.authEmail = "";
   state.isAdmin = false;
   state.isOwner = false;
   applyPrank("");
   els.codeInput.value = "";
+  els.resetPassword.value = "";
   els.signInPassword.value = "";
   els.identityLine.textContent = "Signed out";
   els.liveLine.textContent = "Realtime: offline";
@@ -1940,11 +1996,12 @@ function setAuthMode(mode) {
   els.signInForm.classList.toggle("active", mode === "signin");
   els.signUpForm.classList.toggle("active", mode === "signup");
   els.codeForm.classList.toggle("active", mode === "code");
-  // The code form belongs to the password reset only, and that starts at sign in.
+  // The reset form belongs to the forgotten-password path only, and that starts
+  // at sign in.
   els.signInTab.classList.toggle("active", mode !== "signup");
   els.signUpTab.classList.toggle("active", mode === "signup");
   setAuthMessage("");
-  if (mode === "code") els.codeInput.focus();
+  if (mode === "code") (els.resetEmail.value ? els.codeInput : els.resetEmail).focus();
 }
 
 function setAuthMessage(text, tone) {
@@ -1967,8 +2024,6 @@ function authErrorText(error) {
   if (/email not confirmed/i.test(message)) return "This account still needs email confirmation. Run setup.sql again in Supabase, then sign up with the same email and password to finish it.";
   if (/user already registered/i.test(message)) return "That email already has an account, so use Sign in.";
   if (/password should be at least/i.test(message)) return "Passwords need at least 6 characters.";
-  if (/only request this after/i.test(message)) return "Wait a moment before asking for another code.";
-  if (/expired|invalid.*token|invalid otp|token has expired/i.test(message)) return "That code is wrong or has expired. Send a new one.";
   return message;
 }
 
@@ -1987,23 +2042,13 @@ function signUpErrorText(error) {
   return authErrorText(error);
 }
 
-function startResendCooldown() {
-  clearInterval(state.resendTimer);
-  let left = 60;
-  els.resendCodeButton.disabled = true;
-  els.resendCodeButton.textContent = "Resend in " + left + "s";
-
-  state.resendTimer = setInterval(() => {
-    left -= 1;
-    if (left > 0) {
-      els.resendCodeButton.textContent = "Resend in " + left + "s";
-      return;
-    }
-    clearInterval(state.resendTimer);
-    state.resendTimer = 0;
-    els.resendCodeButton.disabled = false;
-    els.resendCodeButton.textContent = "Resend code";
-  }, 1000);
+// The RPC raises plain messages for a wrong key, a missing key or a short
+// password; only the "function missing" case needs a hint about setup.sql.
+function resetErrorText(error) {
+  if (isMissingFunction(error)) {
+    return "Run setup.sql again in Supabase: recovery keys are not in the database yet.";
+  }
+  return (error && error.message) || "Something went wrong.";
 }
 
 async function handleSignIn(event) {
@@ -2039,41 +2084,20 @@ async function handleSignIn(event) {
   if (data && data.session) await beginSession(data.session);
 }
 
-// Password reset uses the same typed-in code as sign-in, so the recovery email
-// never carries a link back to the Site URL (localhost:3000) either.
-async function handleForgotPassword() {
-  const email = normalizeLoginEmail(els.signInEmail.value);
-  if (!email) {
-    setAuthMessage("Type your email above, then ask for a reset code.", "bad");
-    return;
-  }
-
-  els.forgotPasswordButton.disabled = true;
-  els.forgotPasswordButton.textContent = "Sending...";
-  state.authPurpose = "recovery";
-  state.authEmail = email;
-
-  const { error } = await state.supa.auth.resetPasswordForEmail(email);
-
-  els.forgotPasswordButton.disabled = false;
-  els.forgotPasswordButton.textContent = "Forgot password? Email me a reset code";
-
-  if (error) {
-    state.authPurpose = "";
-    state.authEmail = "";
-    setAuthMessage(authErrorText(error), "bad");
-    return;
-  }
-
-  els.codeTarget.textContent = "We emailed a password reset code to " + email + ". Type it below - nothing to click.";
+// A reset needs the recovery key that was shown at sign-up or made in Settings.
+// No email is sent and no code is typed in.
+function handleForgotPassword() {
+  els.resetEmail.value = els.signInEmail.value.trim();
   els.codeInput.value = "";
+  els.resetPassword.value = "";
+  els.codeTarget.textContent = "You need to verify with your recovery key. Type your email, the recovery key you saved, and a new password.";
   setAuthMode("code");
-  startResendCooldown();
+  setAuthMessage("Verify with your recovery key to set a new password.", "");
 }
 
 // Creating an account needs no code and no email link: apga_signup in setup.sql
-// makes a confirmed account, then this form signs straight in. A code is only
-// sent to reset a forgotten password.
+// makes a confirmed account and a recovery key, then this form signs straight
+// in. The recovery key is shown once on the Settings page.
 async function handleSignUp(event) {
   event.preventDefault();
   const name = els.signUpName.value.trim().slice(0, 32);
@@ -2143,6 +2167,8 @@ async function handleSignUp(event) {
     return;
   }
 
+  const recoveryKey = made.data && made.data.recovery_key ? made.data.recovery_key : "";
+
   const { data, error } = await state.supa.auth.signInWithPassword({ email, password });
 
   button.disabled = false;
@@ -2155,77 +2181,109 @@ async function handleSignUp(event) {
   }
 
   els.signUpPassword.value = "";
-  if (data && data.session) await beginSession(data.session);
+  if (data && data.session) {
+    await beginSession(data.session);
+    if (recoveryKey) {
+      // Show the recovery key once, on the Settings page, so it can be copied.
+      routeTo("settings");
+      showRecoveryKey(recoveryKey, "Account created. Save this recovery key now: it is shown only once, and it is the only way to reset your password.", "good");
+    }
+  }
 }
 
-async function handleVerifyCode(event) {
+// Forgotten password: the recovery key is checked in the database, which then
+// sets the new password. The key itself stays the same.
+async function handleResetPassword(event) {
   event.preventDefault();
-  const raw = els.codeInput.value.trim();
-  const token = raw.replace(/[^0-9]/g, "");
+  const email = normalizeLoginEmail(els.resetEmail.value);
+  const key = els.codeInput.value.trim();
+  const password = els.resetPassword.value;
 
-  if (token.length < 6) {
-    setAuthMessage("Enter the code from the email.", "bad");
+  if (!email) {
+    setAuthMessage("Enter your email or username.", "bad");
+    return;
+  }
+  if (!key) {
+    setAuthMessage("Enter your recovery key.", "bad");
+    return;
+  }
+  if (password.length < 6) {
+    setAuthMessage("Passwords need at least 6 characters.", "bad");
     return;
   }
 
   const button = els.codeForm.querySelector("button[type='submit']");
   button.disabled = true;
   button.textContent = "Checking...";
+  setAuthMessage("");
 
-  // The only code this app asks for is the password reset code.
-  const { data, error } = await state.supa.auth.verifyOtp({
-    email: state.authEmail,
-    token,
-    type: "recovery"
+  const { error } = await state.supa.rpc("apga_reset_password_with_key", {
+    p_email: email,
+    p_recovery_key: key,
+    p_password: password
   });
 
   button.disabled = false;
-  button.textContent = "Verify code";
+  button.textContent = "Set new password";
 
   if (error) {
-    setAuthMessage(authErrorText(error), "bad");
+    setAuthMessage(resetErrorText(error), "bad");
     return;
   }
 
-  const session = data ? data.session : null;
-  if (!session) {
-    setAuthMessage("That code signed in nobody. Ask for a fresh reset code and try again.", "bad");
-    return;
-  }
-
-  // A reset code signs in and sends the person straight to a new password.
-  state.authPurpose = "";
-  state.authEmail = "";
   els.codeInput.value = "";
-  clearInterval(state.resendTimer);
-  state.resendTimer = 0;
-  await beginSession(session);
-  routeTo("settings");
-  setSettingsMessage("passwordMessage", "Code accepted. Choose a new password below.", "good");
-  els.newPassword.focus();
-}
-
-async function handleResendCode() {
-  if (!state.authEmail || state.authPurpose !== "recovery") {
-    setAuthMessage("Start again from the sign-in form.", "bad");
-    return;
-  }
-
-  const { error } = await state.supa.auth.resetPasswordForEmail(state.authEmail);
-  if (error) {
-    setAuthMessage(authErrorText(error), "bad");
-    return;
-  }
-  setAuthMessage("A fresh reset code is on its way.", "good");
+  els.resetPassword.value = "";
+  els.signInEmail.value = email;
+  setAuthMode("signin");
+  setAuthMessage("Password changed. Sign in with your new password.", "good");
+  els.signInPassword.focus();
 }
 
 function handleCodeCancel() {
-  clearInterval(state.resendTimer);
-  state.resendTimer = 0;
-  state.authPurpose = "";
-  state.authEmail = "";
   els.codeInput.value = "";
+  els.resetPassword.value = "";
   setAuthMode("signin");
+}
+
+// --- RECOVERY KEY -----------------------------------------------------------
+
+function showRecoveryKey(key, message, tone) {
+  els.recoveryKeyValue.textContent = key;
+  els.recoveryKeyBox.hidden = false;
+  setSettingsMessage("recoveryMessage", message, tone);
+}
+
+async function makeRecoveryKey() {
+  els.makeRecoveryKeyButton.disabled = true;
+  setSettingsMessage("recoveryMessage", "Making a new key...", "");
+
+  const { data, error } = await state.supa.rpc("apga_make_recovery_key");
+
+  els.makeRecoveryKeyButton.disabled = false;
+
+  if (error) {
+    setSettingsMessage("recoveryMessage", resetErrorText(error), "bad");
+    return;
+  }
+
+  const key = data && data.recovery_key ? data.recovery_key : "";
+  if (!key) {
+    setSettingsMessage("recoveryMessage", "The database did not send a key.", "bad");
+    return;
+  }
+
+  showRecoveryKey(key, "New key made. Save it now: it is shown only once, and the old key no longer works.", "good");
+}
+
+async function copyRecoveryKey() {
+  const key = els.recoveryKeyValue.textContent || "";
+  if (!key) return;
+  try {
+    await navigator.clipboard.writeText(key);
+    setSettingsMessage("recoveryMessage", "Key copied.", "good");
+  } catch (error) {
+    setSettingsMessage("recoveryMessage", "Could not copy. Select the key and copy it by hand.", "bad");
+  }
 }
 
 async function handleSignOut() {
@@ -2302,9 +2360,10 @@ function wireUi() {
     if (event.key === "Enter") saveSettingsName();
   });
   els.forgotPasswordButton.addEventListener("click", handleForgotPassword);
-  els.codeForm.addEventListener("submit", handleVerifyCode);
-  els.resendCodeButton.addEventListener("click", handleResendCode);
+  els.codeForm.addEventListener("submit", handleResetPassword);
   els.codeCancelButton.addEventListener("click", handleCodeCancel);
+  els.makeRecoveryKeyButton.addEventListener("click", makeRecoveryKey);
+  els.copyRecoveryKeyButton.addEventListener("click", copyRecoveryKey);
   els.deleteSiteButton.addEventListener("click", deleteCurrentSite);
   els.refreshAdminButton.addEventListener("click", reloadAdmin);
   els.adminCreateButton.addEventListener("click", adminCreateAccount);
