@@ -421,8 +421,7 @@ h3 {
 
 p,
 .hint,
-.status-line,
-.claim-message {
+.status-line {
   color: var(--muted);
 }
 
@@ -628,39 +627,6 @@ code {
   background: linear-gradient(90deg, rgba(46, 230, 166, 0.2), rgba(200, 255, 77, 0.04));
   color: #fff;
   box-shadow: inset 3px 0 0 var(--accent-2);
-}
-
-.claim-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 68px;
-  gap: 8px;
-}
-
-.claim-row input {
-  min-width: 0;
-  min-height: 38px;
-  padding: 0 10px;
-}
-
-.claim-row button {
-  width: 68px;
-  padding: 0;
-  box-shadow: none;
-}
-
-.claim-message {
-  min-height: 18px;
-  font-size: 13px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.claim-message.good {
-  color: var(--green);
-}
-
-.claim-message.bad {
-  color: var(--red);
 }
 
 .status-card p {
@@ -992,6 +958,180 @@ code {
 .tok-com {
   color: #5f7d73;
   font-style: italic;
+}
+
+/* --- Create home ---------------------------------------------------------- */
+
+.create-home {
+  display: grid;
+  gap: 20px;
+  overflow: auto;
+  align-content: start;
+  padding-bottom: 6px;
+}
+
+.ai-builder {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+  border-color: rgba(46, 230, 166, 0.34);
+  background:
+    radial-gradient(420px 220px at 0% 0%, rgba(46, 230, 166, 0.2), transparent 70%),
+    radial-gradient(420px 220px at 100% 100%, rgba(200, 255, 77, 0.1), transparent 70%),
+    linear-gradient(180deg, rgba(13, 30, 26, 0.96), rgba(7, 18, 16, 0.96));
+}
+
+.ai-tag {
+  width: max-content;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--ink-on-accent);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ai-builder h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.ai-builder p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.ai-builder textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.ai-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.ai-field {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 220px;
+  min-width: 170px;
+}
+
+.ai-field-style {
+  flex: 0 1 180px;
+}
+
+.ai-field label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ai-field input,
+.ai-field select {
+  min-height: 42px;
+  padding: 0 12px;
+}
+
+.ai-field select {
+  padding-right: 30px;
+}
+
+.ai-controls > button {
+  min-height: 42px;
+  padding: 0 22px;
+}
+
+.ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-chips-label {
+  margin-right: 2px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ai-chip {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.ai-chip:hover {
+  border-color: var(--line-strong);
+  background: var(--accent-soft);
+  box-shadow: none;
+  filter: none;
+  transform: none;
+}
+
+.create-sites {
+  display: grid;
+  gap: 12px;
+}
+
+.create-sites-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.create-sites-head .panel-title {
+  margin: 0;
+}
+
+.small-button {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.create-card p {
+  margin: 0;
+}
+
+.editor-screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.editor-footer {
+  justify-content: flex-start;
 }
 
 /* --- Site cards ----------------------------------------------------------- */
@@ -1547,16 +1687,6 @@ dialog::backdrop {
           <button id="adminTab" class="nav-button" data-route="admin" hidden>Admin</button>
         </nav>
 
-        <div class="panel compact">
-          <label for="quickDomain">Claim a domain</label>
-          <div class="claim-row">
-            <input id="quickDomain" type="text" placeholder="my-site.web" autocomplete="off" />
-            <button id="claimButton">Claim</button>
-          </div>
-          <p id="claimMessage" class="claim-message">Type a free domain and press Claim.</p>
-          <p class="hint">Allowed: .com, .org, .web, .edu, .net, .io</p>
-        </div>
-
         <div class="panel compact status-card">
           <label>Status</label>
           <p id="globalStatus">Ready.</p>
@@ -1586,46 +1716,106 @@ dialog::backdrop {
         <section id="createView" class="view">
           <div class="toolbar">
             <div>
-              <h2>Build an APGA Site</h2>
-              <p>Publish files to a domain and link them with <code>apga://domain/page</code>.</p>
+              <h2>Create</h2>
+              <p>Your websites. Describe one for the AI builder, or open a site and edit its code.</p>
             </div>
             <div class="toolbar-actions">
-              <select id="siteSelect" aria-label="Your sites"></select>
-              <button id="newFileButton">New File</button>
-              <button id="previewSiteButton">Preview</button>
-              <button id="deleteFileButton" class="danger-button">Delete File</button>
-              <button id="deleteSiteButton" class="danger-button" hidden>Delete Site</button>
-              <button id="saveSiteButton">Save</button>
+              <button id="newSiteButton" class="ghost-button">New website</button>
             </div>
           </div>
 
-          <div class="builder-grid">
-            <div class="panel file-panel">
-              <div class="panel-title">Files</div>
-              <div id="fileList" class="file-list"></div>
-              <div class="settings">
-                <label for="homeFile">Home file</label>
-                <select id="homeFile"></select>
-                <label class="check-row">
-                  <input id="iframeAllowed" type="checkbox" checked />
-                  <span>Allow iframe/API access</span>
-                </label>
+          <div id="createHome" class="create-home">
+            <div class="panel ai-builder">
+              <span class="ai-tag">AI builder</span>
+              <h3>Describe your website</h3>
+              <p class="hint">Type what you want the site to be. The builder writes the HTML and CSS, publishes the site, and opens it in the editor.</p>
+              <textarea id="aiPrompt" rows="3" maxlength="600" placeholder="A portfolio for a photographer named Sam, with a gallery and a contact section"></textarea>
+              <div class="ai-controls">
+                <div class="ai-field">
+                  <label for="aiDomain">Website address</label>
+                  <input id="aiDomain" type="text" placeholder="my-site.web" autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="ai-field ai-field-style">
+                  <label for="aiStyle">Look</label>
+                  <select id="aiStyle">
+                    <option value="mint">Mint and lime</option>
+                    <option value="dark">Dark neon</option>
+                    <option value="light">Light and clean</option>
+                    <option value="sunset">Sunset</option>
+                  </select>
+                </div>
+                <button id="aiBuildButton">Build website</button>
+              </div>
+              <div class="ai-chips">
+                <span class="ai-chips-label">Ideas</span>
+                <button type="button" class="ai-chip" data-idea="A portfolio for a photographer with a gallery and a contact section">Portfolio</button>
+                <button type="button" class="ai-chip" data-idea="A restaurant page with a menu, prices and opening hours">Restaurant</button>
+                <button type="button" class="ai-chip" data-idea="A small shop with products and prices">Shop</button>
+                <button type="button" class="ai-chip" data-idea="A fan page for a gaming team with news and a join form">Fan page</button>
+                <button type="button" class="ai-chip" data-idea="A blog about my daily life with three posts">Blog</button>
+                <button type="button" class="ai-chip" data-idea="A page for a birthday party with the date and a sign-up form">Event</button>
+              </div>
+              <p id="aiMessage" class="settings-message"></p>
+              <p class="hint">Allowed endings: .com, .org, .web, .edu, .net, .io</p>
+            </div>
+
+            <div class="create-sites">
+              <div class="create-sites-head">
+                <div class="panel-title">Your websites</div>
+                <button id="refreshCreateButton" class="ghost-button small-button">Refresh</button>
+              </div>
+              <div id="createSitesGrid" class="sites-grid"></div>
+            </div>
+          </div>
+
+          <div id="editorScreen" class="editor-screen" hidden>
+            <div class="toolbar">
+              <div>
+                <h2 id="editorTitle">Edit site</h2>
+                <p>Change the files, then press Save. Press Back to see your websites.</p>
+              </div>
+              <div class="toolbar-actions">
+                <button id="closeEditorButton" class="ghost-button">Back to websites</button>
+                <select id="siteSelect" aria-label="Your sites"></select>
+                <button id="previewSiteButton">Preview</button>
+                <button id="saveSiteButton">Save</button>
               </div>
             </div>
 
-            <div class="editor-wrap">
-              <div class="editor-head">
-                <input id="fileNameInput" type="text" spellcheck="false" />
-                <select id="fileType">
-                  <option value="html">HTML</option>
-                  <option value="css">CSS</option>
-                  <option value="js">JS</option>
-                </select>
+            <div class="builder-grid">
+              <div class="panel file-panel">
+                <div class="panel-title">Files</div>
+                <div id="fileList" class="file-list"></div>
+                <div class="settings">
+                  <label for="homeFile">Home file</label>
+                  <select id="homeFile"></select>
+                  <label class="check-row">
+                    <input id="iframeAllowed" type="checkbox" checked />
+                    <span>Allow iframe/API access</span>
+                  </label>
+                </div>
               </div>
-              <div class="codebox">
-                <pre id="highlightLayer" aria-hidden="true"></pre>
-                <textarea id="codeEditor" spellcheck="false"></textarea>
+
+              <div class="editor-wrap">
+                <div class="editor-head">
+                  <input id="fileNameInput" type="text" spellcheck="false" />
+                  <select id="fileType">
+                    <option value="html">HTML</option>
+                    <option value="css">CSS</option>
+                    <option value="js">JS</option>
+                  </select>
+                </div>
+                <div class="codebox">
+                  <pre id="highlightLayer" aria-hidden="true"></pre>
+                  <textarea id="codeEditor" spellcheck="false"></textarea>
+                </div>
               </div>
+            </div>
+
+            <div class="toolbar-actions editor-footer">
+              <button id="newFileButton">New File</button>
+              <button id="deleteFileButton" class="danger-button">Delete File</button>
+              <button id="deleteSiteButton" class="danger-button" hidden>Delete Site</button>
             </div>
           </div>
         </section>
@@ -1860,15 +2050,24 @@ const els = {
   prankBadge: $("prankBadge"),
   ipLine: $("ipLine"),
   liveLine: $("liveLine"),
-  quickDomain: $("quickDomain"),
-  claimButton: $("claimButton"),
-  claimMessage: $("claimMessage"),
   globalStatus: $("globalStatus"),
   addressInput: $("addressInput"),
   goButton: $("goButton"),
   homeButton: $("homeButton"),
   browserStatus: $("browserStatus"),
   pageFrame: $("pageFrame"),
+  createHome: $("createHome"),
+  editorScreen: $("editorScreen"),
+  editorTitle: $("editorTitle"),
+  closeEditorButton: $("closeEditorButton"),
+  newSiteButton: $("newSiteButton"),
+  refreshCreateButton: $("refreshCreateButton"),
+  createSitesGrid: $("createSitesGrid"),
+  aiPrompt: $("aiPrompt"),
+  aiDomain: $("aiDomain"),
+  aiStyle: $("aiStyle"),
+  aiBuildButton: $("aiBuildButton"),
+  aiMessage: $("aiMessage"),
   siteSelect: $("siteSelect"),
   newFileButton: $("newFileButton"),
   previewSiteButton: $("previewSiteButton"),
@@ -2444,10 +2643,6 @@ async function startApp() {
 }
 
 function wireUi() {
-  els.claimButton.addEventListener("click", () => claimDomain(els.quickDomain.value));
-  els.quickDomain.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") claimDomain(els.quickDomain.value);
-  });
   document.querySelectorAll(".nav-button").forEach((button) => {
     button.addEventListener("click", () => routeTo(button.dataset.route));
   });
@@ -2500,6 +2695,30 @@ function wireUi() {
   els.deleteRecoveryKeyButton.addEventListener("click", deleteRecoveryKey);
   els.copyRecoveryKeyButton.addEventListener("click", copyRecoveryKey);
   els.deleteSiteButton.addEventListener("click", deleteCurrentSite);
+  els.newSiteButton.addEventListener("click", () => {
+    saveEditorToState();
+    showCreateHome();
+    els.aiPrompt.focus();
+  });
+  els.closeEditorButton.addEventListener("click", () => {
+    saveEditorToState();
+    showCreateHome();
+  });
+  els.refreshCreateButton.addEventListener("click", () => reloadSites(true));
+  els.aiBuildButton.addEventListener("click", aiBuildSite);
+  els.aiPrompt.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) aiBuildSite();
+  });
+  els.aiDomain.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") aiBuildSite();
+  });
+  document.querySelectorAll(".ai-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      els.aiPrompt.value = chip.dataset.idea || "";
+      els.aiPrompt.focus();
+      if (!els.aiDomain.value.trim()) els.aiDomain.focus();
+    });
+  });
   els.refreshAdminButton.addEventListener("click", reloadAdmin);
   els.adminCreateButton.addEventListener("click", adminCreateAccount);
 }
@@ -2949,7 +3168,8 @@ async function reloadSites(force) {
   // If the site that was open just vanished (nuked or deleted), do not leave its
   // markup sitting in the editor.
   if (editingBefore && !state.mySites[editingBefore] && $("createView").classList.contains("active")) {
-    openBuilder(state.currentSite || "");
+    state.currentSite = Object.keys(state.mySites)[0] || "";
+    showCreateHome();
   }
 }
 
@@ -3043,7 +3263,7 @@ function routeTo(route) {
   });
   document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
   $(`${route}View`).classList.add("active");
-  if (route === "create") openBuilder(state.currentSite || Object.keys(state.mySites)[0] || "");
+  if (route === "create") showCreateHome();
   if (route === "sites") reloadSites(true);
   if (route === "settings") renderSettings();
   if (route === "admin") {
@@ -3056,34 +3276,304 @@ function routeTo(route) {
   }
 }
 
-async function claimDomain(rawDomain) {
+// --- AI BUILDER ---------------------------------------------------------------
+// A local builder for the Create tab. It reads the words in the prompt, picks a
+// page type and a colour look, and writes index.html and styles.css. It needs
+// no network and no API key.
+
+const AI_LOOKS = {
+  mint: { bg: "#050b0a", panel: "#0c1a17", ink: "#e8f6ef", muted: "#85a39a", accent: "#2ee6a6", accent2: "#c8ff4d", onAccent: "#041610", line: "rgba(125, 255, 205, 0.16)" },
+  dark: { bg: "#070a12", panel: "#111827", ink: "#eef2ff", muted: "#9aa7c7", accent: "#22d3ee", accent2: "#a78bfa", onAccent: "#04121a", line: "rgba(160, 200, 255, 0.16)" },
+  light: { bg: "#ffffff", panel: "#f1f7f4", ink: "#0c1a17", muted: "#4d625b", accent: "#0f9d76", accent2: "#4d7c0f", onAccent: "#ffffff", line: "rgba(12, 60, 45, 0.14)" },
+  sunset: { bg: "#1a0b12", panel: "#2a111c", ink: "#fff1e8", muted: "#d6a99a", accent: "#ff7a59", accent2: "#ffd166", onAccent: "#2a0b04", line: "rgba(255, 170, 120, 0.18)" }
+};
+
+const AI_TYPE_WORDS = [
+  ["portfolio", /portfolio|photograph|artist|designer|illustrator|resume|my work|personal site/],
+  ["restaurant", /restaurant|cafe|coffee|bakery|menu|food|pizza|burger|diner|kitchen/],
+  ["shop", /shop|store|product|merch|brand|sell|clothing|clothes|ecommerce/],
+  ["fan", /fan|gaming|gamer|team|guild|esports|clan|club/],
+  ["blog", /blog|news|magazine|journal|diary|posts|articles/],
+  ["event", /event|party|birthday|wedding|invite|concert|meetup/],
+  ["music", /music|band|song|album|podcast|radio|dj/],
+  ["learn", /school|class|tutoring|tutor|course|learn|lesson|teacher/]
+];
+
+const AI_MENUS = [
+  ["House special", "14", "The one everybody orders"],
+  ["Garden bowl", "11", "Fresh greens and grains"],
+  ["Slow soup", "8", "Made every morning"],
+  ["Hot sandwich", "10", "Toasted, with a side"],
+  ["Sweet plate", "7", "Changes with the season"],
+  ["House drink", "4", "Cold or hot"]
+];
+
+function aiTitleCase(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/(^|[\s\-_])([a-z0-9])/g, (match, space, letter) => space + letter.toUpperCase());
+}
+
+function aiReadPrompt(prompt, domain) {
+  const text = String(prompt || "").replace(/\s+/g, " ").trim();
+  const lower = text.toLowerCase();
+  let type = "landing";
+  for (const [name, rx] of AI_TYPE_WORDS) {
+    if (rx.test(lower)) { type = name; break; }
+  }
+
+  const named = text.match(/\b(?:called|named)\s+([A-Za-z0-9][A-Za-z0-9'&.\- ]{0,40})/i);
+  let title = named
+    ? named[1].split(/\s+(?:with|that|which|and|who|for|in|on|at|to|featuring|including|where)\b/i)[0].replace(/[.,;:!?]+$/, "").trim()
+    : "";
+  if (!title) title = aiTitleCase(String(domain || "my-site").split(".")[0].replace(/[-_]+/g, " "));
+  if (!title) title = "My Website";
+
+  const withPart = text.match(/\b(?:with|including|featuring|has|having)\s+(.+)$/i);
+  const features = withPart
+    ? withPart[1].split(/,|\band\b/i).map((item) => item.trim().replace(/[.!?]+$/, "")).filter((item) => item.length > 1 && item.length < 70).slice(0, 6)
+    : [];
+
+  const tagline = text.length > 160 ? text.slice(0, 157).trimEnd() + "..." : text;
+  return { type, title, tagline, features };
+}
+
+function aiBuildCss(look) {
+  return `:root {
+  --bg: ${look.bg};
+  --panel: ${look.panel};
+  --ink: ${look.ink};
+  --muted: ${look.muted};
+  --accent: ${look.accent};
+  --accent2: ${look.accent2};
+  --on-accent: ${look.onAccent};
+  --line: ${look.line};
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+a { color: var(--accent); }
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { font-size: 18px; font-weight: 900; letter-spacing: -0.01em; }
+
+.top nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; font-weight: 600; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a:hover { color: var(--accent); }
+
+.hero {
+  padding: 86px 24px 64px;
+  text-align: center;
+  background: radial-gradient(600px 300px at 50% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 72%);
+}
+
+.hero .lead { color: var(--ink); }
+
+.kicker {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 { margin: 0 0 14px; font-size: clamp(36px, 7vw, 64px); line-height: 1.05; letter-spacing: -0.03em; }
+h2 { margin: 0 0 18px; font-size: clamp(24px, 3.4vw, 34px); letter-spacing: -0.02em; }
+h3 { margin: 0 0 6px; font-size: 17px; }
+p { margin: 0 0 12px; color: var(--muted); }
+
+.lead { max-width: 620px; margin: 0 auto 26px; font-size: 18px; }
+
+.btn {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: var(--on-accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.wrap { max-width: 980px; margin: 0 auto; padding: 44px 24px; }
+.cta { text-align: center; }
+
+.cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.card { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.cards.plain { margin: 0; padding: 0; list-style: none; }
+.cards.plain li { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+
+.menu { display: grid; gap: 10px; }
+.menu-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.menu-row p { margin: 2px 0 0; font-size: 13px; }
+.menu-row span { font-weight: 800; color: var(--accent2); white-space: nowrap; }
+
+footer { padding: 28px 24px; border-top: 1px solid var(--line); text-align: center; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 600px) {
+  .hero { padding: 58px 20px 46px; }
+  .wrap { padding: 34px 20px; }
+}`;
+}
+
+function aiBuildFiles(prompt, domain, lookName) {
+  const look = AI_LOOKS[lookName] || AI_LOOKS.mint;
+  const spec = aiReadPrompt(prompt, domain);
+  const title = escapeHtml(spec.title);
+  const tagline = escapeHtml(spec.tagline);
+  const mail = "mailto:hello@" + escapeHtml(domain);
+  const highlights = spec.features.length
+    ? `<section id="highlights" class="wrap"><h2>Highlights</h2><ul class="cards plain">${spec.features.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>`
+    : "";
+  const card = (heading, text) => `<div class="card"><h3>${heading}</h3><p>${text}</p></div>`;
+  const row = (heading, note, value) => `<div class="menu-row"><div><strong>${heading}</strong><p>${note}</p></div><span>${value}</span></div>`;
+  let nav = "";
+  let main = "";
+
+  if (spec.type === "restaurant") {
+    nav = '<a href="#menu">Menu</a><a href="#hours">Hours</a><a href="#visit">Visit</a>';
+    main = `
+<section class="hero"><p class="kicker">Food and drink</p><h1>${title}</h1><p class="lead">${tagline}</p><a class="btn" href="#menu">See the menu</a></section>
+<section id="menu" class="wrap"><h2>Menu</h2><div class="menu">${AI_MENUS.map(([name, price, note]) => row(name, note, "$" + price)).join("")}</div></section>
+<section id="hours" class="wrap"><h2>Opening hours</h2><div class="cards">${card("Monday to Friday", "9:00 - 21:00")}${card("Saturday and Sunday", "10:00 - 23:00")}${card("Kitchen closes", "30 minutes before we shut")}</div></section>
+${highlights}
+<section id="visit" class="wrap cta"><h2>Come and visit</h2><p>${title} is open to everyone.</p><a class="btn" href="${mail}">Book a table</a></section>`;
+  } else if (spec.type === "portfolio") {
+    nav = '<a href="#work">Work</a><a href="#contact">Contact</a>';
+    const works = [["Brand identity", "Logo, colours and type"], ["Photo series", "Six new shots"], ["Web design", "Simple, fast pages"], ["Poster set", "Print ready files"], ["Illustration", "Hand drawn work"], ["Motion clip", "Short looping video"]];
+    main = `
+<section class="hero"><p class="kicker">Portfolio</p><h1>${title}</h1><p class="lead">${tagline}</p><a class="btn" href="#work">See the work</a></section>
+<section id="work" class="wrap"><h2>Selected work</h2><div class="cards">${works.map(([name, note]) => card(name, note)).join("")}</div></section>
+${highlights}
+<section id="contact" class="wrap cta"><h2>Get in touch</h2><p>Send a message and you will get a reply soon.</p><a class="btn" href="${mail}">Email me</a></section>`;
+  } else if (spec.type === "shop") {
+    nav = '<a href="#shop">Shop</a><a href="#contact">Contact</a>';
+    const products = [["Starter pack", "9"], ["Classic tee", "24"], ["Sticker set", "5"], ["Mug", "14"], ["Poster", "18"], ["Cap", "22"]];
+    main = `
+<section class="hero"><p class="kicker">Online shop</p><h1>${title}</h1><p class="lead">${tagline}</p><a class="btn" href="#shop">Shop now</a></section>
+<section id="shop" class="wrap"><h2>Products</h2><div class="cards">${products.map(([name, price]) => card(name, "$" + price)).join("")}</div></section>
+${highlights}
+<section id="contact" class="wrap cta"><h2>Questions?</h2><p>Send a message and the shop will help you.</p><a class="btn" href="${mail}">Contact the shop</a></section>`;
+  } else if (spec.type === "fan") {
+    nav = '<a href="#news">News</a><a href="#join">Join</a>';
+    const news = [["New season starts", "Practice is back this week and the roster is set."], ["Highlights are up", "Watch the best plays from last month."], ["Meet the team", "Say hello to the newest members."]];
+    main = `
+<section class="hero"><p class="kicker">Fan page</p><h1>${title}</h1><p class="lead">${tagline}</p><a class="btn" href="#join">Join us</a></section>
+<section id="news" class="wrap"><h2>Latest news</h2><div class="cards">${news.map(([name, note]) => card(name, note)).join("")}</div></section>
+${highlights}
+<section id="join" class="wrap cta"><h2>Join the club</h2><p>New members are welcome. Send a message to get in.</p><a class="btn" href="${mail}">Join ${title}</a></section>`;
+  } else if (spec.type === "blog") {
+    nav = '<a href="#posts">Posts</a><a href="#about">About</a>';
+    const posts = [["First post", "A short start: why this page exists and what comes next."], ["This week", "Notes on what I tried, what worked and what did not."], ["Next month", "New ideas, new plans and a small list of goals."]];
+    main = `
+<section class="hero"><p class="kicker">Blog</p><h1>${title}</h1><p class="lead">${tagline}</p><a class="btn" href="#posts">Read the posts</a></section>
+<section id="posts" class="wrap"><h2>Posts</h2><div class="cards">${posts.map(([name, note]) => card(name, note)).join("")}</div></section>
+${highlights}
+<section id="about" class="wrap cta"><h2>About</h2><p>Thanks for reading ${title}. Come back soon for more.</p></section>`;
+  } else if (spec.type === "event") {
+    nav = '<a href="#details">Details</a><a href="#rsvp">RSVP</a>';
+    main = `
+<section class="hero"><p class="kicker">You are invited</p><h1>${title}</h1><p class="lead">${tagline}</p><a class="btn" href="#rsvp">RSVP</a></section>
+<section id="details" class="wrap"><h2>Details</h2><div class="cards">${card("Date", "Saturday, 7:00 PM")}${card("Place", "Main hall, in town")}${card("Dress code", "Come as you are")}</div></section>
+${highlights}
+<section id="rsvp" class="wrap cta"><h2>RSVP</h2><p>Tell us that you are coming.</p><a class="btn" href="${mail}">Send RSVP</a></section>`;
+  } else if (spec.type === "music") {
+    nav = '<a href="#tracks">Tracks</a><a href="#shows">Shows</a>';
+    const tracks = [["Midnight drive", "Track 01", "3:42"], ["Neon rain", "Track 02", "4:05"], ["Open road", "Track 03", "3:18"], ["Slow light", "Track 04", "5:01"], ["Encore", "Track 05", "2:56"]];
+    main = `
+<section class="hero"><p class="kicker">Music</p><h1>${title}</h1><p class="lead">${tagline}</p><a class="btn" href="#tracks">Listen</a></section>
+<section id="tracks" class="wrap"><h2>Tracks</h2><div class="menu">${tracks.map(([name, note, time]) => row(name, note, time)).join("")}</div></section>
+${highlights}
+<section id="shows" class="wrap cta"><h2>Live shows</h2><p>Next show: Friday, 8:00 PM. Send a message for tickets.</p><a class="btn" href="${mail}">Book a show</a></section>`;
+  } else if (spec.type === "learn") {
+    nav = '<a href="#courses">Courses</a><a href="#signup">Sign up</a>';
+    const courses = [["Basics", "Start from zero with the key ideas."], ["Practice", "Hands-on tasks to build real skill."], ["Advanced", "Go deeper with harder topics."]];
+    main = `
+<section class="hero"><p class="kicker">Learning</p><h1>${title}</h1><p class="lead">${tagline}</p><a class="btn" href="#courses">See courses</a></section>
+<section id="courses" class="wrap"><h2>Courses</h2><div class="cards">${courses.map(([name, note]) => card(name, note)).join("")}</div></section>
+${highlights}
+<section id="signup" class="wrap cta"><h2>Sign up</h2><p>Ask about the next class today.</p><a class="btn" href="${mail}">Send a message</a></section>`;
+  } else {
+    nav = '<a href="#about">About</a><a href="#highlights">Highlights</a>';
+    const points = spec.features.length
+      ? highlights
+      : `<section id="highlights" class="wrap"><h2>Why visit</h2><div class="cards">${card("Simple", "One clear page that is easy to read.")}${card("Fast", "No heavy parts, so it opens at once.")}${card("Yours", "Made for you in a few seconds.")}</div></section>`;
+    main = `
+<section class="hero"><p class="kicker">Welcome</p><h1>${title}</h1><p class="lead">${tagline}</p><a class="btn" href="#about">Learn more</a></section>
+<section id="about" class="wrap"><h2>About</h2><p>Welcome to ${title}. This is the home of the site on the APGA internet.</p></section>
+${points}
+<section class="wrap cta"><h2>Get started</h2><p>Send a message if you want to say hello.</p><a class="btn" href="${mail}">Contact</a></section>`;
+  }
+
+  const html = `<iframeallowed>true</iframeallowed>
+<header class="top"><div class="brand">${title}</div><nav>${nav}</nav></header>
+${main.trim()}
+<footer><p>${title} - made with the APGA builder on apga://${escapeHtml(domain)}</p></footer>`;
+
+  return {
+    "index.html": { type: "html", content: html },
+    "styles.css": { type: "css", content: aiBuildCss(look) }
+  };
+}
+
+async function aiBuildSite() {
   if (!state.supa || !state.health || !state.health.ok) {
-    setStatus("APGA is not connected to the database yet. Run setup.sql in Supabase.");
-    setClaimMessage("Database setup is incomplete. Run setup.sql in Supabase.", "bad");
+    setSettingsMessage("aiMessage", "APGA is not connected to the database yet. Run setup.sql in Supabase.", "bad");
     return;
   }
 
-  els.claimButton.disabled = true;
-  els.claimButton.textContent = "...";
-  const domain = normalizeDomain(rawDomain);
-  try {
-    if (!domain) {
-      setStatus("Use a domain like name.web, name.com, name.org, name.edu, name.net, or name.io.");
-      setClaimMessage("That domain format is not valid.", "bad");
-      return;
-    }
+  const prompt = els.aiPrompt.value.trim();
+  const domain = normalizeDomain(els.aiDomain.value);
 
-    setStatus(`Checking ${domain}...`);
-    setClaimMessage(`Checking ${domain}...`, "");
+  if (prompt.length < 3) {
+    setSettingsMessage("aiMessage", "Describe your website first, for example: a portfolio for a photographer.", "bad");
+    els.aiPrompt.focus();
+    return;
+  }
+  if (!domain) {
+    setSettingsMessage("aiMessage", "Type an address like my-site.web. Allowed endings: .com, .org, .web, .edu, .net, .io.", "bad");
+    els.aiDomain.focus();
+    return;
+  }
+
+  els.aiBuildButton.disabled = true;
+  els.aiBuildButton.textContent = "Building...";
+  setSettingsMessage("aiMessage", "Writing " + domain + "...", "");
+
+  try {
     const existing = await getSiteByDomain(domain);
     if (existing) {
-      setStatus(`${domain} is already taken. Try a different name.`);
-      setClaimMessage(`${domain} is already taken.`, "bad");
+      setSettingsMessage("aiMessage", domain + " is already taken. Try a different address.", "bad");
       return;
     }
 
-    const files = structuredCloneSafe(starterFiles);
-    files["index.html"].content = files["index.html"].content.replace("Welcome to APGA", `Welcome to ${domain}`);
+    const files = aiBuildFiles(prompt, domain, els.aiStyle.value);
     const site = {
       domain,
       ownerId: state.userId,
@@ -3100,11 +3590,9 @@ async function claimDomain(rawDomain) {
     const { error } = await state.supa.from("sites").insert(siteToRow(site));
     if (error) {
       if (error.code === "23505") {
-        setStatus(`${domain} is already taken. Try a different name.`);
-        setClaimMessage(`${domain} is already taken.`, "bad");
+        setSettingsMessage("aiMessage", domain + " is already taken. Try a different address.", "bad");
       } else {
-        setStatus(`Claim failed: ${error.message || error}`);
-        setClaimMessage(`Claim failed: ${error.message || error}`, "bad");
+        setSettingsMessage("aiMessage", "Build failed: " + (error.message || error), "bad");
       }
       return;
     }
@@ -3113,16 +3601,18 @@ async function claimDomain(rawDomain) {
     state.mySites[domain] = site;
     state.currentSite = domain;
     state.currentFile = "index.html";
+    els.aiPrompt.value = "";
+    els.aiDomain.value = "";
+    setSettingsMessage("aiMessage", domain + " is live. Open it in the Browser or edit the code below.", "good");
+    setStatus("Built " + domain + " with the AI builder. Press Save after you edit the code.");
     renderSiteSelect();
-    routeTo("create");
-    setStatus(`${domain} is yours. Edit it, then press Save.`);
-    setClaimMessage(`${domain} is yours.`, "good");
+    renderSites();
+    openBuilder(domain);
   } catch (error) {
-    setStatus(`Claim failed: ${error.message || error}`);
-    setClaimMessage(`Claim failed: ${error.message || error}`, "bad");
+    setSettingsMessage("aiMessage", "Build failed: " + (error.message || error), "bad");
   } finally {
-    els.claimButton.disabled = false;
-    els.claimButton.textContent = "Claim";
+    els.aiBuildButton.disabled = false;
+    els.aiBuildButton.textContent = "Build website";
   }
 }
 
@@ -3134,7 +3624,7 @@ async function openAddress(address) {
   els.addressInput.value = cleaned;
 
   if (cleaned === "create.web") {
-    renderSystemPage("apga://create.web", "Use the Create tab to claim a domain, add files, and publish a site.");
+    renderSystemPage("apga://create.web", "Open the Create tab to describe a website for the AI builder, open your sites and edit their code.");
     setStatus("Opened apga://create.web");
     return;
   }
@@ -3147,7 +3637,7 @@ async function openAddress(address) {
   const [domain, ...pathParts] = cleaned.split("/");
   const site = state.sites[domain] || (await getSiteByDomain(domain));
   if (!site) {
-    renderSystemPage("Site not found", `${domain || "That address"} is not published yet. You can claim it if the domain is valid.`);
+    renderSystemPage("Site not found", `${domain || "That address"} is not published yet. You can make it in the Create tab.`);
     setStatus(`${domain || "Address"} was not found.`);
     return;
   }
@@ -3349,27 +3839,51 @@ function renderSiteSelect() {
   renderFiles();
 }
 
-function openBuilder(key) {
-  state.currentSite = key;
-  const site = getCurrentEditableSite();
-  els.deleteSiteButton.hidden = !state.isAdmin || !site;
-  if (!site) {
-    els.fileList.innerHTML = "<p class=\"hint\">Claim a domain to start building.</p>";
-    els.homeFile.innerHTML = "";
-    els.fileNameInput.value = "";
-    els.codeEditor.value = "Claim a domain on the left to unlock the editor.";
-    els.fileNameInput.disabled = true;
-    els.fileType.disabled = true;
-    els.codeEditor.disabled = true;
-    els.previewSiteButton.disabled = true;
-    els.deleteFileButton.disabled = true;
-    els.saveSiteButton.disabled = true;
-    els.newFileButton.disabled = true;
-    els.siteSelect.disabled = true;
-    document.querySelector(".editor-wrap").classList.add("empty-editor");
-    highlight();
+function showCreateHome() {
+  els.createHome.hidden = false;
+  els.editorScreen.hidden = true;
+  renderCreateSites();
+}
+
+function renderCreateSites() {
+  if (!els.createSitesGrid) return;
+  els.createSitesGrid.innerHTML = "";
+  const sites = Object.values(state.mySites).sort((a, b) => a.domain.localeCompare(b.domain));
+  if (!sites.length) {
+    els.createSitesGrid.innerHTML = "<p class=\"hint\">You have no websites yet. Type an idea in the AI builder above and press Build website.</p>";
     return;
   }
+
+  sites.forEach((site) => {
+    const card = document.createElement("article");
+    card.className = "site-card create-card";
+    const count = Object.keys(site.files || {}).length;
+    const updated = site.updatedAt ? new Date(site.updatedAt).toLocaleString() : "just now";
+    card.innerHTML = `
+      <h3>${escapeHtml(site.domain)}</h3>
+      <p>${count} files - updated ${escapeHtml(updated)}</p>
+      <div class="card-actions">
+        <button type="button" data-edit>Edit code</button>
+        <button type="button" class="ghost-button" data-view>Open</button>
+      </div>
+    `;
+    card.querySelector("[data-edit]").addEventListener("click", () => openBuilder(site.domain));
+    card.querySelector("[data-view]").addEventListener("click", () => openAddress(site.domain));
+    els.createSitesGrid.append(card);
+  });
+}
+
+function openBuilder(key) {
+  if (!key || !state.mySites[key]) {
+    showCreateHome();
+    return;
+  }
+  state.currentSite = key;
+  const site = getCurrentEditableSite();
+  els.createHome.hidden = true;
+  els.editorScreen.hidden = false;
+  els.editorTitle.textContent = site.domain;
+  els.deleteSiteButton.hidden = !state.isAdmin || !site;
   els.fileNameInput.disabled = false;
   els.fileType.disabled = false;
   els.codeEditor.disabled = false;
@@ -3612,6 +4126,7 @@ function syncIframeAllowedTag(site) {
 
 function renderSites() {
   els.sitesGrid.innerHTML = "";
+  renderCreateSites();
   // A nuked site is only a flag, but everyone but the owner stops seeing it, so
   // it reads as deleted until Restore clears the flag.
   const entries = Object.values(state.sites)
@@ -4246,12 +4761,6 @@ function failStartup(message) {
 function setStatus(text) {
   els.browserStatus.textContent = text;
   els.globalStatus.textContent = text;
-}
-
-function setClaimMessage(text, tone) {
-  els.claimMessage.textContent = text;
-  els.claimMessage.classList.toggle("good", tone === "good");
-  els.claimMessage.classList.toggle("bad", tone === "bad");
 }
 
 function structuredCloneSafe(value) {
