@@ -1686,9 +1686,10 @@ dialog::backdrop {
 
             <div class="panel settings-card">
               <h3>Recovery key</h3>
-              <p>If you forget your password, your recovery key is the only way to set a new one. Make a new key here and save it somewhere safe. A new key replaces the old one.</p>
+              <p>If you forget your password, your recovery key is the only way to set a new one. Make a new key here and save it somewhere safe. A new key replaces the old one. Delete the key to remove it from your account.</p>
               <div class="settings-actions">
                 <button id="makeRecoveryKeyButton">Make a new recovery key</button>
+                <button id="deleteRecoveryKeyButton" class="danger-button">Delete recovery key</button>
               </div>
               <div id="recoveryKeyBox" class="recovery-key-box" hidden>
                 <span class="recovery-key-label">Save this key now. It is shown only once.</span>
@@ -1933,6 +1934,7 @@ const els = {
   changePasswordButton: $("changePasswordButton"),
   passwordMessage: $("passwordMessage"),
   makeRecoveryKeyButton: $("makeRecoveryKeyButton"),
+  deleteRecoveryKeyButton: $("deleteRecoveryKeyButton"),
   copyRecoveryKeyButton: $("copyRecoveryKeyButton"),
   recoveryKeyBox: $("recoveryKeyBox"),
   recoveryKeyValue: $("recoveryKeyValue"),
@@ -2381,6 +2383,32 @@ async function makeRecoveryKey() {
   showRecoveryKey(key, "New key made. Save it now: it is shown only once, and the old key no longer works.", "good");
 }
 
+async function deleteRecoveryKey() {
+  if (!window.confirm("Delete your recovery key?\n\nWithout a recovery key you cannot set a new password if you forget it. You can make a new key any time.")) return;
+
+  els.deleteRecoveryKeyButton.disabled = true;
+  setSettingsMessage("recoveryMessage", "Deleting the recovery key...", "");
+
+  const { data, error } = await state.supa.rpc("apga_delete_recovery_key");
+
+  els.deleteRecoveryKeyButton.disabled = false;
+
+  if (error) {
+    setSettingsMessage("recoveryMessage", resetErrorText(error), "bad");
+    return;
+  }
+
+  els.recoveryKeyBox.hidden = true;
+  els.recoveryKeyValue.textContent = "";
+
+  if (data && data.deleted === false) {
+    setSettingsMessage("recoveryMessage", "This account has no recovery key to delete.", "");
+    return;
+  }
+
+  setSettingsMessage("recoveryMessage", "Recovery key deleted. You cannot reset your password until you make a new key.", "good");
+}
+
 async function copyRecoveryKey() {
   const key = els.recoveryKeyValue.textContent || "";
   if (!key) return;
@@ -2469,6 +2497,7 @@ function wireUi() {
   els.codeForm.addEventListener("submit", handleResetPassword);
   els.codeCancelButton.addEventListener("click", handleCodeCancel);
   els.makeRecoveryKeyButton.addEventListener("click", makeRecoveryKey);
+  els.deleteRecoveryKeyButton.addEventListener("click", deleteRecoveryKey);
   els.copyRecoveryKeyButton.addEventListener("click", copyRecoveryKey);
   els.deleteSiteButton.addEventListener("click", deleteCurrentSite);
   els.refreshAdminButton.addEventListener("click", reloadAdmin);
