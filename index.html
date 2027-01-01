@@ -558,47 +558,6 @@ textarea:disabled {
   font-size: 12px;
 }
 
-.aai-plugin-list {
-  display: grid;
-  gap: 6px;
-}
-
-.aai-plugin {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.02);
-  padding: 7px 8px;
-  cursor: pointer;
-}
-
-.aai-plugin:hover {
-  border-color: var(--line-strong);
-}
-
-.aai-plugin input {
-  flex: 0 0 auto;
-  width: 14px;
-  height: 14px;
-  margin-top: 2px;
-  accent-color: var(--accent);
-}
-
-.aai-plugin strong {
-  display: block;
-  color: var(--ink);
-  font-size: 12px;
-}
-
-.aai-plugin span span {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.35;
-}
-
 .ai-side-config {
   margin-top: auto;
 }
@@ -639,55 +598,6 @@ textarea:disabled {
   max-width: 460px;
 }
 
-.aai-mode-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-  width: min(620px, 100%);
-}
-
-.aai-mode-card {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-  min-height: 150px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgba(255, 45, 85, 0.1), rgba(12, 5, 8, 0.65));
-  color: var(--ink);
-  text-align: left;
-  box-shadow: none;
-}
-
-.aai-mode-card:hover {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px rgba(255, 45, 85, 0.4), 0 12px 30px rgba(255, 45, 85, 0.18);
-  filter: none;
-  transform: translateY(-2px);
-}
-
-.aai-mode-card strong {
-  font-size: 17px;
-}
-
-.aai-mode-card span:last-child {
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.45;
-}
-
-.aai-mode-emoji {
-  font-size: 22px;
-}
-
-.aai-plugin-note {
-  min-height: 16px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
 .aai-thread {
   display: flex;
   flex-direction: column;
@@ -704,6 +614,17 @@ textarea:disabled {
 .aai-msg.ai.greeting {
   font-style: italic;
   color: var(--muted);
+}
+
+.aai-notice {
+  align-self: center;
+  max-width: 92%;
+  padding: 4px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: center;
 }
 
 @media (max-width: 1100px) {
@@ -3701,7 +3622,6 @@ const state = {
   siteTimer: 0,
   aaiMode: "asian",
   aaiBusy: false,
-  aaiHistory: [],
   aaiRecent: [],
   aaiMemory: { name: "", turns: 0 },
   aaiDataDone: false,
@@ -3713,7 +3633,8 @@ const state = {
   aaiChats: [],
   aaiChatId: "",
   aaiNewMode: "asian",
-  aaiCloudOffline: false
+  aaiCloudOffline: false,
+  aaiCloudOfflineAt: 0
 };
 
 const $ = (id) => document.getElementById(id);
@@ -5042,7 +4963,7 @@ const AI_SYSTEM_PROMPTS = {
   normal: [
     "You are Asian-AI, a friendly everyday learning helper inside APGA Internet, a small fake internet where people build websites.",
     "Teach clearly like a patient tutor: give the answer, then one short example or one small step. If the user asks for homework help, guide them to the answer instead of only giving it. Use short sentences and simple words.",
-    "App facts: the Browser tab opens apga:// addresses; the Create tab has an AI builder that writes site files; the Web builder has an AI panel on the left, a Preview/Code panel on the right, a Save button, and a Site URL box (endings .com, .org, .web, .edu, .net, .io); All Sites lists every site; Settings holds the account. The AI tab has chats and plugins.",
+    "App facts: the Browser tab opens apga:// addresses; the Create tab has an AI builder that writes site files; the Web builder has an AI panel on the left, a Preview/Code panel on the right, a Save button, and a Site URL box (endings .com, .org, .web, .edu, .net, .io); All Sites lists every site; Settings holds the account. The AI tab has chats, modes and settings.",
     "If you do not know something, say so plainly. Never invent facts."
   ].join(" ")
 };
@@ -5353,12 +5274,17 @@ async function aaiLoadData() {
   updateAiModeNote();
 }
 
+// The free cloud AI allows about one reply every 45 seconds for each network.
+function aaiCloudBusy() {
+  return state.aaiCloudOffline && Date.now() - state.aaiCloudOfflineAt < 45000;
+}
+
 function updateAiModeNote() {
   if (!els.aiModeNote) return;
   const settings = aaiSettings();
   let label = "";
   if (settings.key) label = "Own API: " + settings.model;
-  else if (state.aaiCloudOffline) {
+  else if (aaiCloudBusy()) {
     label = state.aaiLocalReady
       ? "Local AI (this computer): " + aaiModelShort(state.aaiLocalName)
       : "Built-in AI (cloud is busy)";
@@ -5682,6 +5608,15 @@ function aaiAddMessage(role, text, extraClass) {
   return item;
 }
 
+function aaiAddNotice(text) {
+  const item = document.createElement("div");
+  item.className = "aai-notice";
+  item.textContent = text;
+  els.aaiLog.append(item);
+  els.aaiLog.scrollTop = els.aaiLog.scrollHeight;
+  return item;
+}
+
 // --- Chats (ChatGPT-style) --------------------------------------------------
 
 const AI_CHATS_KEY = "apga.ai.chats";
@@ -5824,6 +5759,7 @@ function aaiRenderModeTabs(mode) {
 }
 
 function aiShowNewChat() {
+  if (state.aaiBusy) return;
   state.aaiChatId = "";
   if (els.aaiNewChat) els.aaiNewChat.hidden = false;
   if (els.aaiThread) els.aaiThread.hidden = true;
@@ -5846,6 +5782,7 @@ function aiRenderChatLog(chat) {
 }
 
 function aiOpenChat(id) {
+  if (state.aaiBusy && id !== state.aaiChatId) return;
   const chat = (state.aaiChats || []).find((item) => item.id === id);
   if (!chat) return;
   state.aaiChatId = chat.id;
@@ -5872,8 +5809,8 @@ function aaiStartChat(mode) {
   };
   state.aaiChats = [chat, ...(state.aaiChats || [])].slice(0, 24);
   state.aaiMode = next;
+  state.aaiNewMode = next;
   state.aaiRecent = [];
-  state.aaiHistory = [];
   aaiSaveChats();
   aiOpenChat(chat.id);
 }
@@ -6146,6 +6083,7 @@ async function aaiAskCloud(text, mode) {
     const clean = aaiCleanReply(reply, mode);
     if (!clean) throw new Error("Empty reply");
     state.aaiCloudOffline = false;
+    state.aaiCloudOfflineAt = 0;
     return clean;
   } finally {
     if (timer) clearTimeout(timer);
@@ -6188,13 +6126,15 @@ async function aaiSendText(text) {
   if (state.aaiBusy) return;
   const chat = aaiActiveChat();
   if (!chat) return;
+  const chatId = chat.id;
+  const isActive = () => state.aaiChatId === chatId;
 
   const mode = chat.mode === "normal" ? "normal" : "asian";
   state.aaiMode = mode;
   chat.messages.push({ role: "user", content: text });
   if (!chat.title || chat.title === "New chat") {
     chat.title = aaiTitleFrom(text);
-    if (els.aaiChatTitle) els.aaiChatTitle.textContent = chat.title;
+    if (els.aaiChatTitle && isActive()) els.aaiChatTitle.textContent = chat.title;
   }
   aaiSaveChats();
   renderAiChats();
@@ -6220,14 +6160,15 @@ async function aaiSendText(text) {
         reply = await aaiAskCloud(text, mode);
       } catch (error) {
         state.aaiCloudOffline = true;
-        updateAiModeNote();
-        usedFallback = usedFallback || "The free cloud AI is busy right now.";
+        state.aaiCloudOfflineAt = Date.now();
+        usedFallback = usedFallback || "The free cloud AI is busy (free limit: one reply every 45 seconds).";
       }
     }
     if (!reply && state.aaiLocalReady) {
       pending.classList.remove("pending");
       try {
         reply = await aaiAskLocal(text, mode, (soFar) => {
+          if (!isActive()) return;
           pending.textContent = soFar;
           els.aaiLog.scrollTop = els.aaiLog.scrollHeight;
         });
@@ -6247,16 +6188,18 @@ async function aaiSendText(text) {
   pending.remove();
   chat.messages.push({ role: "assistant", content: reply });
   aaiSaveChats();
-  aaiAddMessage("ai", reply);
-  state.aaiHistory.push({ role: "user", content: text }, { role: "assistant", content: reply });
-  if (state.aaiHistory.length > 20) state.aaiHistory = state.aaiHistory.slice(-20);
+  if (isActive()) {
+    aaiAddMessage("ai", reply);
+    if (usedFallback) aaiAddNotice(usedFallback + " Asian-AI used the next available AI.");
+  }
+  renderAiChats();
   if (usedFallback) setSettingsMessage("aiKeyMessage", usedFallback + " Asian-AI used the next available AI.", "");
   updateAiModeNote();
 
   state.aaiBusy = false;
   els.aaiInput.disabled = false;
   if (els.aaiNewInput) els.aaiNewInput.disabled = false;
-  els.aaiInput.focus();
+  if (isActive()) els.aaiInput.focus();
 }
 
 // --- AI BUILDER ---------------------------------------------------------------
